@@ -21,6 +21,7 @@ export function previewExameConclusion(
       exame.getMotivationText(),
       exame.getId(),
       true,
+      exame.getExpired(),
       exame.getXpEarned(),
     );
   });

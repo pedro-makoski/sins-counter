@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { MENU_SPRING } from "@/components/menu/menuMotion";
+import { MENU_EASE, MENU_SPRING } from "@/components/menu/menuMotion";
 import { formatExameDate } from "@/utils/funcs/exames/formatExameDate";
 import { isPastCalendarDay } from "@/utils/funcs/exames/isPastCalendarDay";
 import { isSameCalendarDay } from "@/utils/funcs/exames/isSameCalendarDay";
@@ -19,12 +19,16 @@ interface ExameHistoryCardProps {
   exame: ExameDeConsciencia;
   sinsCount: number;
   occurrencesCount: number;
+  isDissolving?: boolean;
+  dissolveDelaySeconds?: number;
 }
 
 export function ExameHistoryCard({
   exame,
   sinsCount,
   occurrencesCount,
+  isDissolving = false,
+  dissolveDelaySeconds = 0,
 }: ExameHistoryCardProps) {
   const isToday = isSameCalendarDay(exame.getDia(), new Date());
   const formattedDate = formatExameDate(exame.getDia());
@@ -36,8 +40,35 @@ export function ExameHistoryCard({
     <motion.div
       layout
       initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={MENU_SPRING}
+      animate={
+        isDissolving
+          ? {
+              opacity: 0,
+              x: 24,
+              y: -8,
+              scale: 0.96,
+              filter: "blur(6px)",
+              clipPath: "inset(0 100% 0 0)",
+            }
+          : {
+              opacity: 1,
+              x: 0,
+              y: 0,
+              scale: 1,
+              filter: "blur(0px)",
+              clipPath: "inset(0 0% 0 0)",
+            }
+      }
+      transition={
+        isDissolving
+          ? {
+              duration: 0.52,
+              delay: dissolveDelaySeconds,
+              ease: MENU_EASE,
+            }
+          : MENU_SPRING
+      }
+      className={isDissolving ? "pointer-events-none select-none" : undefined}
     >
       <Link
         href={`/exame/${encodeURIComponent(exame.getId())}`}

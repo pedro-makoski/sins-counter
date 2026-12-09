@@ -9,6 +9,7 @@ import {
   Flame,
   History,
   Pencil,
+  ShieldAlert,
   Trash2,
 } from "lucide-react";
 import { cn } from "cn";
@@ -229,6 +230,17 @@ export function SinDetailSection({ sinId }: SinDetailSectionProps) {
                   </CardDescription>
                 </div>
               </div>
+
+              <Link
+                href={`/tentacao/${sin.getId()}`}
+                className={cn(
+                  buttonVariants({ variant: "default", size: "lg" }),
+                  "w-full shrink-0 sm:w-auto",
+                )}
+              >
+                <ShieldAlert className="size-4" />
+                Ajude na tentação
+              </Link>
             </div>
 
             <Separator />

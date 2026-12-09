@@ -22,7 +22,7 @@ export const MENU_ITEMS: readonly MenuItem[] = [
   {
     id: "exame",
     href: "/exame",
-    label: "Exame de Consciências",
+    label: "Exame de consciência",
     description:
       "Reflita sobre suas ações e registre seu exame de consciência.",
     icon: BookOpenCheck,

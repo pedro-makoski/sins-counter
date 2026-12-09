@@ -10,12 +10,21 @@ const MOTIVATION_EXAME_KEYS = [
   "historicsId",
   "motivationText",
 ] as const;
+const CONCLUDED_EXAME_KEYS = [
+  "id",
+  "dia",
+  "historicsId",
+  "motivationText",
+  "concluded",
+  "xpEarned",
+] as const;
 const EXAME_KEYS = [
   "id",
   "dia",
   "historicsId",
   "motivationText",
   "concluded",
+  "expired",
   "xpEarned",
 ] as const;
 
@@ -26,21 +35,27 @@ export function isValidExameItem(value: unknown): value is ExameDeConsciencia {
 
   const record = value as Record<string, unknown>;
   const hasCurrentShape = hasExactKeys(record, EXAME_KEYS);
+  const hasConcludedShape = hasExactKeys(record, CONCLUDED_EXAME_KEYS);
   const hasMotivationShape = hasExactKeys(record, MOTIVATION_EXAME_KEYS);
   const hasLegacyShape = hasExactKeys(record, LEGACY_EXAME_KEYS);
 
-  if (!hasCurrentShape && !hasMotivationShape && !hasLegacyShape) {
+  if (
+    !hasCurrentShape &&
+    !hasConcludedShape &&
+    !hasMotivationShape &&
+    !hasLegacyShape
+  ) {
     return false;
   }
 
   if (
-    (hasCurrentShape || hasMotivationShape) &&
+    (hasCurrentShape || hasConcludedShape || hasMotivationShape) &&
     typeof record.motivationText !== "string"
   ) {
     return false;
   }
 
-  if (hasCurrentShape) {
+  if (hasCurrentShape || hasConcludedShape) {
     if (typeof record.concluded !== "boolean") {
       return false;
     }
@@ -52,6 +67,10 @@ export function isValidExameItem(value: unknown): value is ExameDeConsciencia {
     ) {
       return false;
     }
+  }
+
+  if (hasCurrentShape && typeof record.expired !== "boolean") {
+    return false;
   }
 
   return (

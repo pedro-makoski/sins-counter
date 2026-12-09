@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import { motion } from "motion/react";
 import {
@@ -7,6 +7,7 @@ import {
   CalendarDays,
   CalendarPlus,
   CheckCircle2,
+  ScrollText,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,12 @@ import {
 import { setData } from "@/lib/store/saveObjectSlice";
 import { useAppDispatch } from "@/lib/store/useAppDispatch";
 import { useAppSelector } from "@/lib/store/useAppSelector";
+import { buildConfessionReport } from "@/utils/funcs/exames/buildConfessionReport";
+import type { BlipRect } from "@/utils/funcs/blip/createBlipDustParticles";
 import { collectExameSinRecords } from "@/utils/funcs/exames/collectExameSinRecords";
+import { downloadConfessionReportTxt } from "@/utils/funcs/exames/downloadConfessionReportTxt";
+import { expireActiveExames } from "@/utils/funcs/exames/expireActiveExames";
+import { filterActiveExames } from "@/utils/funcs/exames/filterActiveExames";
 import { findExameByDate } from "@/utils/funcs/exames/findExameByDate";
 import { findTodayExame } from "@/utils/funcs/exames/findTodayExame";
 import { formatExameDate } from "@/utils/funcs/exames/formatExameDate";
@@ -32,7 +38,9 @@ import { isPastCalendarDay } from "@/utils/funcs/exames/isPastCalendarDay";
 import { sortExamesByDateDesc } from "@/utils/funcs/exames/sortExamesByDateDesc";
 import { syncSaveObjectRewards } from "@/utils/funcs/rewards/syncSaveObjectRewards";
 import { ExameDeConsciencia } from "@/utils/objects/ExameDeConsciencia";
+import { ConfessionPreparationDialog } from "./ConfessionPreparationDialog";
 import { CreatePastExameDialog } from "./CreatePastExameDialog";
+import { ExameBlipOverlay } from "./ExameBlipOverlay";
 import { ExameHistoryCard } from "./ExameHistoryCard";
 
 export function ExameSection() {
@@ -42,13 +50,28 @@ export function ExameSection() {
   const exames = saveObject.getExamesDeConsciencia();
   const sins = saveObject.getSins();
   const [isPastExameDialogOpen, setIsPastExameDialogOpen] = useState(false);
+  const [isConfessionDialogOpen, setIsConfessionDialogOpen] = useState(false);
+  const [isDissolvingExames, setIsDissolvingExames] = useState(false);
+  const [dissolveRects, setDissolveRects] = useState<BlipRect[]>([]);
+  const cardElementsRef = useRef<Map<string, HTMLDivElement>>(new Map());
 
-  const todayExame = useMemo(() => findTodayExame(exames), [exames]);
-  const sortedExames = useMemo(() => sortExamesByDateDesc(exames), [exames]);
+  const activeExames = useMemo(() => filterActiveExames(exames), [exames]);
+  const todayExame = useMemo(
+    () => findTodayExame(activeExames),
+    [activeExames],
+  );
+  const sortedExames = useMemo(
+    () => sortExamesByDateDesc(activeExames),
+    [activeExames],
+  );
+  const confessionReport = useMemo(
+    () => buildConfessionReport(activeExames, sins),
+    [activeExames, sins],
+  );
   const formattedToday = formatExameDate(new Date());
 
   function openOrCreateExameForDate(targetDate: Date) {
-    const existingExame = findExameByDate(exames, targetDate);
+    const existingExame = findExameByDate(activeExames, targetDate);
 
     if (existingExame) {
       void router.push(`/exame/${encodeURIComponent(existingExame.getId())}`);
@@ -62,6 +85,7 @@ export function ExameSection() {
       "",
       undefined,
       isPastDay,
+      false,
       0,
     );
     const targetId = newExame.getId();
@@ -69,7 +93,7 @@ export function ExameSection() {
     dispatch(
       setData((actual) => {
         const existingInStore = findExameByDate(
-          actual.getExamesDeConsciencia(),
+          filterActiveExames(actual.getExamesDeConsciencia()),
           targetDate,
         );
         if (existingInStore) {
@@ -90,6 +114,85 @@ export function ExameSection() {
     openOrCreateExameForDate(new Date());
   }
 
+  function downloadConfessionReport() {
+    downloadConfessionReportTxt(confessionReport);
+  }
+
+  function registerExameCardElement(
+    exameId: string,
+    element: HTMLDivElement | null,
+  ) {
+    if (element) {
+      cardElementsRef.current.set(exameId, element);
+      return;
+    }
+
+    cardElementsRef.current.delete(exameId);
+  }
+
+  function collectVisibleExameRects(): BlipRect[] {
+    if (typeof window === "undefined") {
+      return [];
+    }
+
+    const rects: BlipRect[] = [];
+
+    sortedExames.forEach((exame, index) => {
+      const element = cardElementsRef.current.get(exame.getId());
+
+      if (!element) {
+        return;
+      }
+
+      const rect = element.getBoundingClientRect();
+
+      if (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.top < window.innerHeight
+      ) {
+        rects.push({
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+          delayMs: Math.min(index * 90, 450),
+        });
+      }
+    });
+
+    return rects;
+  }
+
+  const finalizeConfessionExpiration = useCallback(() => {
+    dispatch(
+      setData((actual) => {
+        expireActiveExames(actual.getExamesDeConsciencia());
+      }),
+    );
+    setIsDissolvingExames(false);
+    setDissolveRects([]);
+  }, [dispatch]);
+
+  function completeConfession() {
+    setIsConfessionDialogOpen(false);
+
+    if (isDissolvingExames) {
+      return;
+    }
+
+    const rects = collectVisibleExameRects();
+
+    if (rects.length === 0) {
+      finalizeConfessionExpiration();
+      return;
+    }
+
+    setDissolveRects(rects);
+    setIsDissolvingExames(true);
+  }
+
   return (
     <motion.section
       key="section-exame"
@@ -103,7 +206,7 @@ export function ExameSection() {
         className="flex flex-col gap-1.5"
       >
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          Exame de Consciências
+          Exame de consciência
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
           Reserve um momento de reflexão diária, registre os pecados do dia e
@@ -164,6 +267,18 @@ export function ExameSection() {
               <CalendarDays className="size-4" />
               Registrar dia anterior
             </Button>
+
+            <Button
+              type="button"
+              size="lg"
+              variant="secondary"
+              disabled={isDissolvingExames}
+              onClick={() => setIsConfessionDialogOpen(true)}
+              className="w-full sm:w-auto"
+            >
+              <ScrollText className="size-4" />
+              Preparar para a confissão
+            </Button>
           </CardContent>
         </Card>
       </motion.div>
@@ -193,7 +308,7 @@ export function ExameSection() {
           </Card>
         ) : (
           <div className="flex flex-col gap-3">
-            {sortedExames.map((exame) => {
+            {sortedExames.map((exame, index) => {
               const exameRecords = collectExameSinRecords(exame.getId(), sins);
               const totalOccurrences = exameRecords.reduce(
                 (sum, record) => sum + record.historic.getQuantTimes(),
@@ -201,12 +316,20 @@ export function ExameSection() {
               );
 
               return (
-                <ExameHistoryCard
+                <div
                   key={exame.getId()}
-                  exame={exame}
-                  sinsCount={exameRecords.length}
-                  occurrencesCount={totalOccurrences}
-                />
+                  ref={(element) =>
+                    registerExameCardElement(exame.getId(), element)
+                  }
+                >
+                  <ExameHistoryCard
+                    exame={exame}
+                    sinsCount={exameRecords.length}
+                    occurrencesCount={totalOccurrences}
+                    isDissolving={isDissolvingExames}
+                    dissolveDelaySeconds={Math.min(index * 0.09, 0.45)}
+                  />
+                </div>
               );
             })}
           </div>
@@ -215,8 +338,20 @@ export function ExameSection() {
       <CreatePastExameDialog
         open={isPastExameDialogOpen}
         onOpenChange={setIsPastExameDialogOpen}
-        exames={exames}
+        exames={activeExames}
         onConfirmDate={openOrCreateExameForDate}
+      />
+      <ConfessionPreparationDialog
+        open={isConfessionDialogOpen}
+        onOpenChange={setIsConfessionDialogOpen}
+        report={confessionReport}
+        onDownload={downloadConfessionReport}
+        onConfess={completeConfession}
+      />
+      <ExameBlipOverlay
+        active={isDissolvingExames}
+        rects={dissolveRects}
+        onComplete={finalizeConfessionExpiration}
       />
     </motion.section>
   );

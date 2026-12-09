@@ -87,7 +87,7 @@ export function HomeSection() {
                 <div className="mb-2 flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <BookOpenCheck className="size-5" />
                 </div>
-                <CardTitle className="text-lg">Exame de Consciências</CardTitle>
+                <CardTitle className="text-lg">Exame de consciência</CardTitle>
                 <CardDescription>
                   Reflita sobre suas ações e registre seu exame de consciência.
                 </CardDescription>

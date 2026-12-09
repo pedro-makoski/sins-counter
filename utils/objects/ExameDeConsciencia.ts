@@ -9,6 +9,7 @@ export class ExameDeConsciencia {
     private motivationText = "",
     id?: string,
     private concluded = false,
+    private expired = false,
     private xpEarned = 0,
   ) {
     this.id = id ?? randomString();
@@ -56,5 +57,13 @@ export class ExameDeConsciencia {
 
   setXpEarned(xpEarned: number): void {
     this.xpEarned = xpEarned;
+  }
+
+  getExpired(): boolean {
+    return this.expired;
+  }
+
+  setExpired(isExpired: boolean) {
+    this.expired = isExpired;
   }
 }

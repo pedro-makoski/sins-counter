@@ -6,6 +6,7 @@ export interface StoredExameShape {
   historicsId?: unknown[];
   motivationText?: string;
   concluded?: boolean;
+  expired?: boolean;
   xpEarned?: number;
 }
 
@@ -26,6 +27,7 @@ export function hydrateExame(rawExame: unknown): ExameDeConsciencia {
     : [];
   const concluded =
     typeof stored.concluded === "boolean" ? stored.concluded : false;
+  const expired = typeof stored.expired === "boolean" ? stored.expired : false;
   const xpEarned =
     typeof stored.xpEarned === "number" && Number.isFinite(stored.xpEarned)
       ? Math.max(0, stored.xpEarned)
@@ -37,6 +39,7 @@ export function hydrateExame(rawExame: unknown): ExameDeConsciencia {
     typeof stored.motivationText === "string" ? stored.motivationText : "",
     typeof stored.id === "string" ? stored.id : undefined,
     concluded,
+    expired,
     xpEarned,
   );
 }
