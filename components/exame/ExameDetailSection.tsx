@@ -27,10 +27,19 @@ import { useAppSelector } from "@/lib/store/useAppSelector";
 import { collectExameSinRecords } from "@/utils/funcs/exames/collectExameSinRecords";
 import { findExameById } from "@/utils/funcs/exames/findExameById";
 import { formatExameDate } from "@/utils/funcs/exames/formatExameDate";
+import { isPastCalendarDay } from "@/utils/funcs/exames/isPastCalendarDay";
 import { isSameCalendarDay } from "@/utils/funcs/exames/isSameCalendarDay";
+import {
+  evaluateRewardsProgress,
+  type ExameRewardBreakdown,
+} from "@/utils/funcs/rewards/evaluateRewardsProgress";
+import { previewExameConclusion } from "@/utils/funcs/rewards/previewExameConclusion";
+import { syncSaveObjectRewards } from "@/utils/funcs/rewards/syncSaveObjectRewards";
 import { Hisotric } from "@/utils/objects/Historic";
 import { AddSinToExameDialog } from "./AddSinToExameDialog";
+import { ExameConclusionCard } from "./ExameConclusionCard";
 import { ExameMarkdownReflectionCard } from "./ExameMarkdownReflectionCard";
+import { ExameRewardDialog } from "./ExameRewardDialog";
 import { ExameSinsListCard } from "./ExameSinsListCard";
 
 interface ExameDetailSectionProps {
@@ -45,6 +54,8 @@ export function ExameDetailSection({ exameId }: ExameDetailSectionProps) {
   const exame = findExameById(exames, exameId);
 
   const [isAddSinOpen, setIsAddSinOpen] = useState(false);
+  const [rewardDialogBreakdown, setRewardDialogBreakdown] =
+    useState<ExameRewardBreakdown | null>(null);
 
   const records = useMemo(
     () => (exame ? collectExameSinRecords(exame.getId(), sins) : []),
@@ -55,6 +66,37 @@ export function ExameDetailSection({ exameId }: ExameDetailSectionProps) {
     () => new Set(records.map((record) => record.sin.getId())),
     [records],
   );
+
+  const totalHardSinsCount = useMemo(
+    () => sins.filter((sin) => sin.getIsHardToResolve()).length,
+    [sins],
+  );
+
+  const isExameConcluded = exame
+    ? exame.getConcluded() || isPastCalendarDay(exame.getDia())
+    : false;
+
+  const activeBreakdown = useMemo(() => {
+    if (!exame) {
+      return null;
+    }
+
+    if (isExameConcluded) {
+      const summary = evaluateRewardsProgress(exames, sins);
+      return (
+        summary.exameBreakdownById[exame.getId()] ?? {
+          exameId: exame.getId(),
+          avoidedHardSins: [],
+          dailyXp: 0,
+          weeklyRewards: [],
+          weeklyBonusXp: 0,
+          totalXp: 0,
+        }
+      );
+    }
+
+    return previewExameConclusion(exame, exames, sins);
+  }, [exame, exames, isExameConcluded, sins]);
 
   if (!exame) {
     return (
@@ -131,6 +173,7 @@ export function ExameDetailSection({ exameId }: ExameDetailSectionProps) {
               existingHistoric.getId(),
             ]);
           }
+          syncSaveObjectRewards(actual);
           return;
         }
 
@@ -147,6 +190,7 @@ export function ExameDetailSection({ exameId }: ExameDetailSectionProps) {
           ...currentExame.getHistoricsId(),
           newHistoric.getId(),
         ]);
+        syncSaveObjectRewards(actual);
       }),
     );
   }
@@ -194,6 +238,7 @@ export function ExameDetailSection({ exameId }: ExameDetailSectionProps) {
           .find((entry) => entry.getId() === historicId);
         if (targetHistoric) {
           targetHistoric.setQuantTimes(nextQuantity);
+          syncSaveObjectRewards(actual);
         }
       }),
     );
@@ -224,8 +269,34 @@ export function ExameDetailSection({ exameId }: ExameDetailSectionProps) {
               .filter((itemId) => itemId !== historicId),
           );
         }
+        syncSaveObjectRewards(actual);
       }),
     );
+  }
+
+  function concludeCurrentExame() {
+    if (!exame || exame.getConcluded()) {
+      return;
+    }
+
+    const expectedBreakdown = previewExameConclusion(exame, exames, sins);
+
+    dispatch(
+      setData((actual) => {
+        const currentExame = findExameById(
+          actual.getExamesDeConsciencia(),
+          exameId,
+        );
+        if (!currentExame || currentExame.getConcluded()) {
+          return;
+        }
+
+        currentExame.setConcluded(true);
+        syncSaveObjectRewards(actual);
+      }),
+    );
+
+    setRewardDialogBreakdown(expectedBreakdown);
   }
 
   function updateMotivationText(nextText: string) {
@@ -279,6 +350,9 @@ export function ExameDetailSection({ exameId }: ExameDetailSectionProps) {
                     Exame de Consciência
                   </CardTitle>
                   {isToday ? <Badge variant="default">Hoje</Badge> : null}
+                  {isExameConcluded ? (
+                    <Badge variant="secondary">Concluído</Badge>
+                  ) : null}
                 </div>
                 <CardDescription className="inline-flex items-center gap-1.5">
                   <Calendar className="size-3.5" />
@@ -289,6 +363,17 @@ export function ExameDetailSection({ exameId }: ExameDetailSectionProps) {
           </CardHeader>
         </Card>
       </motion.div>
+
+      {activeBreakdown ? (
+        <motion.div variants={sectionCardVariants}>
+          <ExameConclusionCard
+            isConcluded={isExameConcluded}
+            totalHardSinsCount={totalHardSinsCount}
+            breakdown={activeBreakdown}
+            onConcludeExame={concludeCurrentExame}
+          />
+        </motion.div>
+      ) : null}
 
       <motion.div variants={sectionCardVariants}>
         <ExameSinsListCard
@@ -313,6 +398,17 @@ export function ExameDetailSection({ exameId }: ExameDetailSectionProps) {
         sins={sins}
         recordedSinIds={recordedSinIds}
         onAddSinRecord={addSinRecord}
+      />
+
+      <ExameRewardDialog
+        open={rewardDialogBreakdown !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setRewardDialogBreakdown(null);
+          }
+        }}
+        breakdown={rewardDialogBreakdown}
+        totalUserXp={saveObject.getMe().getXp()}
       />
     </motion.section>
   );

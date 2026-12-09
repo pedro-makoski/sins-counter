@@ -21,6 +21,7 @@ export function MenuPage({ activeItem, pageKey, children }: MenuPageProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const userName = getSavedUserName(saveObject);
+  const userXp = saveObject.getMe().getXp();
 
   useEffect(() => {
     if (loaded && !userName) {
@@ -56,6 +57,7 @@ export function MenuPage({ activeItem, pageKey, children }: MenuPageProps) {
       <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:block md:w-72 md:border-r md:border-sidebar-border">
         <SidebarContent
           userName={userName}
+          userXp={userXp}
           activeSection={activeItem.id}
           layoutScope="desktop"
           onEditName={handleEditName}
@@ -65,6 +67,7 @@ export function MenuPage({ activeItem, pageKey, children }: MenuPageProps) {
       <MobileSidebarDrawer
         isOpen={isMobileMenuOpen}
         userName={userName}
+        userXp={userXp}
         activeSection={activeItem.id}
         onEditName={handleEditName}
         onClose={handleCloseMobileMenu}

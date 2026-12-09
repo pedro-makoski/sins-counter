@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { setData } from "@/lib/store/saveObjectSlice";
 import { useAppDispatch } from "@/lib/store/useAppDispatch";
+import { syncSaveObjectRewards } from "@/utils/funcs/rewards/syncSaveObjectRewards";
 import { parseSaveObjectJson } from "@/utils/funcs/saveTransfer/parseSaveObjectJson";
 import { readTextFile } from "@/utils/funcs/saveTransfer/readTextFile";
 import { sectionCardVariants } from "./menuMotion";
@@ -46,6 +47,7 @@ export function ImportSaveSection() {
       dispatch(
         setData((actual) => {
           actual.setData(result.data);
+          syncSaveObjectRewards(actual);
         }),
       );
 

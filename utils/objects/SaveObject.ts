@@ -13,6 +13,7 @@ export interface Data {
 interface StoredMe {
   sinsIdFixed?: string[];
   nome?: string;
+  xp?: number;
 }
 
 interface StoredData {
@@ -61,8 +62,10 @@ export class SaveObject {
           ? parsed.examesDeConsciencia.map(hydrateExame)
           : [],
         me: new Me(
-          parsed.me?.sinsIdFixed ?? [],
           parsed.me?.nome ?? DEFAULT_USER_NAME,
+          typeof parsed.me?.xp === "number" && Number.isFinite(parsed.me.xp)
+            ? Math.max(0, parsed.me.xp)
+            : 0,
         ),
       };
       return;
@@ -75,7 +78,7 @@ export class SaveObject {
     return {
       sins: [],
       examesDeConsciencia: [],
-      me: new Me([], DEFAULT_USER_NAME),
+      me: new Me(DEFAULT_USER_NAME, 0),
     };
   }
 

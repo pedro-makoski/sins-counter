@@ -28,7 +28,9 @@ import { collectExameSinRecords } from "@/utils/funcs/exames/collectExameSinReco
 import { findExameByDate } from "@/utils/funcs/exames/findExameByDate";
 import { findTodayExame } from "@/utils/funcs/exames/findTodayExame";
 import { formatExameDate } from "@/utils/funcs/exames/formatExameDate";
+import { isPastCalendarDay } from "@/utils/funcs/exames/isPastCalendarDay";
 import { sortExamesByDateDesc } from "@/utils/funcs/exames/sortExamesByDateDesc";
+import { syncSaveObjectRewards } from "@/utils/funcs/rewards/syncSaveObjectRewards";
 import { ExameDeConsciencia } from "@/utils/objects/ExameDeConsciencia";
 import { CreatePastExameDialog } from "./CreatePastExameDialog";
 import { ExameHistoryCard } from "./ExameHistoryCard";
@@ -53,7 +55,15 @@ export function ExameSection() {
       return;
     }
 
-    const newExame = new ExameDeConsciencia(targetDate, [], "");
+    const isPastDay = isPastCalendarDay(targetDate);
+    const newExame = new ExameDeConsciencia(
+      targetDate,
+      [],
+      "",
+      undefined,
+      isPastDay,
+      0,
+    );
     const targetId = newExame.getId();
 
     dispatch(
@@ -69,6 +79,7 @@ export function ExameSection() {
           newExame,
           ...actual.getExamesDeConsciencia(),
         ]);
+        syncSaveObjectRewards(actual);
       }),
     );
 

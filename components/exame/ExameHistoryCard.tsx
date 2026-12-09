@@ -1,10 +1,17 @@
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Calendar, ChevronRight, FileText } from "lucide-react";
+import {
+  Calendar,
+  CheckCircle2,
+  ChevronRight,
+  FileText,
+  Sparkles,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { MENU_SPRING } from "@/components/menu/menuMotion";
 import { formatExameDate } from "@/utils/funcs/exames/formatExameDate";
+import { isPastCalendarDay } from "@/utils/funcs/exames/isPastCalendarDay";
 import { isSameCalendarDay } from "@/utils/funcs/exames/isSameCalendarDay";
 import type { ExameDeConsciencia } from "@/utils/objects/ExameDeConsciencia";
 
@@ -22,6 +29,8 @@ export function ExameHistoryCard({
   const isToday = isSameCalendarDay(exame.getDia(), new Date());
   const formattedDate = formatExameDate(exame.getDia());
   const hasReflection = exame.getMotivationText().trim().length > 0;
+  const isConcluded = exame.getConcluded() || isPastCalendarDay(exame.getDia());
+  const xpEarned = exame.getXpEarned();
 
   return (
     <motion.div
@@ -46,6 +55,17 @@ export function ExameHistoryCard({
                   {formattedDate}
                 </span>
                 {isToday ? <Badge variant="default">Hoje</Badge> : null}
+                {isConcluded ? (
+                  <Badge variant="secondary" className="gap-1">
+                    <CheckCircle2 className="size-3 text-primary" />
+                    Concluído
+                  </Badge>
+                ) : null}
+                {isConcluded && xpEarned > 0 ? (
+                  <Badge variant="outline" className="gap-1 tabular-nums">
+                    <Sparkles className="size-3 text-primary" />+{xpEarned} XP
+                  </Badge>
+                ) : null}
                 {hasReflection ? (
                   <Badge variant="outline" className="gap-1">
                     <FileText className="size-3" />

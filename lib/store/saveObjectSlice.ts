@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { syncSaveObjectRewards } from "@/utils/funcs/rewards/syncSaveObjectRewards";
 import { SaveObject } from "@/utils/objects/SaveObject";
 
 export type SaveObjectUpdater = (actual: SaveObject) => void;
@@ -18,8 +19,26 @@ const saveObjectSlice = createSlice({
   initialState,
   reducers: {
     loadInitial() {
+      const saveObject = new SaveObject();
+      const previousXp = saveObject.getMe().getXp();
+      const hadUnconcludedPastExames = saveObject
+        .getExamesDeConsciencia()
+        .some((exame) => !exame.getConcluded());
+
+      syncSaveObjectRewards(saveObject);
+
+      if (
+        saveObject.getMe().getXp() !== previousXp ||
+        (hadUnconcludedPastExames &&
+          saveObject
+            .getExamesDeConsciencia()
+            .some((exame) => exame.getConcluded()))
+      ) {
+        saveObject.save();
+      }
+
       return {
-        saveObject: new SaveObject(),
+        saveObject,
         loaded: true,
       };
     },

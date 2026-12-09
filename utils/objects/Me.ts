@@ -1,16 +1,8 @@
 export class Me {
   constructor(
-    private sinsIdFixed: string[],
     private nome: string,
+    private xp = 0,
   ) {}
-
-  getSinsIdFixed(): string[] {
-    return this.sinsIdFixed;
-  }
-
-  setSinsIdFixed(sinsIdFixed: string[]): void {
-    this.sinsIdFixed = sinsIdFixed;
-  }
 
   getNome(): string {
     return this.nome;
@@ -18,5 +10,13 @@ export class Me {
 
   setNome(nome: string): void {
     this.nome = nome;
+  }
+
+  getXp(): number {
+    return this.xp;
+  }
+
+  setXp(xp: number): void {
+    this.xp = xp;
   }
 }

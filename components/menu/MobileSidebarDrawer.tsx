@@ -6,6 +6,7 @@ import { SidebarContent } from "./SidebarContent";
 interface MobileSidebarDrawerProps {
   isOpen: boolean;
   userName: string;
+  userXp: number;
   activeSection: MenuSectionId;
   onEditName: () => void;
   onClose: () => void;
@@ -14,6 +15,7 @@ interface MobileSidebarDrawerProps {
 export function MobileSidebarDrawer({
   isOpen,
   userName,
+  userXp,
   activeSection,
   onEditName,
   onClose,
@@ -45,6 +47,7 @@ export function MobileSidebarDrawer({
           >
             <SidebarContent
               userName={userName}
+              userXp={userXp}
               activeSection={activeSection}
               layoutScope="mobile"
               onEditName={onEditName}

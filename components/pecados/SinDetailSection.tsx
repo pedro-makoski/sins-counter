@@ -35,6 +35,9 @@ import { buildMonthlyOccurrences } from "@/utils/funcs/sins/buildMonthlyOccurren
 import { calculateSinOccurrences } from "@/utils/funcs/sins/calculateSinOccurrences";
 import { calculateSinStreak } from "@/utils/funcs/sins/calculateSinStreak";
 import { findSinById } from "@/utils/funcs/sins/findSinById";
+import { evaluateRewardsProgress } from "@/utils/funcs/rewards/evaluateRewardsProgress";
+import { syncSaveObjectRewards } from "@/utils/funcs/rewards/syncSaveObjectRewards";
+import { SinWeeklyRewardsCard } from "@/components/rewards/SinWeeklyRewardsCard";
 import type { Sin } from "@/utils/objects/Sin";
 import { DeleteSinAlertDialog } from "./DeleteSinAlertDialog";
 import { SinFormDialog, type SinFormValues } from "./SinFormDialog";
@@ -50,6 +53,7 @@ export function SinDetailSection({ sinId }: SinDetailSectionProps) {
   const dispatch = useAppDispatch();
   const saveObject = useAppSelector((state) => state.saveObject.saveObject);
   const sins = saveObject.getSins();
+  const exames = saveObject.getExamesDeConsciencia();
   const sin = findSinById(sins, sinId);
 
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -60,6 +64,16 @@ export function SinDetailSection({ sinId }: SinDetailSectionProps) {
     () => (sin ? buildMonthlyOccurrences(sin, 12) : []),
     [sin],
   );
+  const rewardsSummary = useMemo(
+    () => evaluateRewardsProgress(exames, sins),
+    [exames, sins],
+  );
+  const sinWeeklyRewards = useMemo(
+    () =>
+      rewardsSummary.allRewards.filter((reward) => reward.getSinId() === sinId),
+    [rewardsSummary, sinId],
+  );
+  const sinNextMilestone = rewardsSummary.nextMilestonesBySinId[sinId];
 
   if (!sin || !streak) {
     return (
@@ -109,6 +123,7 @@ export function SinDetailSection({ sinId }: SinDetailSectionProps) {
           return item;
         });
         actual.setSins(updatedSins);
+        syncSaveObjectRewards(actual);
       }),
     );
   }
@@ -123,6 +138,7 @@ export function SinDetailSection({ sinId }: SinDetailSectionProps) {
           return item;
         });
         actual.setSins(updatedSins);
+        syncSaveObjectRewards(actual);
       }),
     );
   }
@@ -135,11 +151,7 @@ export function SinDetailSection({ sinId }: SinDetailSectionProps) {
           .getSins()
           .filter((item) => item.getId() !== targetId);
         actual.setSins(remainingSins);
-
-        const me = actual.getMe();
-        me.setSinsIdFixed(
-          me.getSinsIdFixed().filter((fixedId) => fixedId !== targetId),
-        );
+        syncSaveObjectRewards(actual);
       }),
     );
     void router.push("/pecados");
@@ -246,6 +258,15 @@ export function SinDetailSection({ sinId }: SinDetailSectionProps) {
       <motion.div variants={sectionCardVariants}>
         <SinStreakCard streak={streak} />
       </motion.div>
+
+      {isHard ? (
+        <motion.div variants={sectionCardVariants}>
+          <SinWeeklyRewardsCard
+            rewards={sinWeeklyRewards}
+            milestone={sinNextMilestone}
+          />
+        </motion.div>
+      ) : null}
 
       <motion.div variants={sectionCardVariants}>
         <SinMonthlyChartCard

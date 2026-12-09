@@ -5,6 +5,8 @@ export interface StoredExameShape {
   dia?: Date | string;
   historicsId?: unknown[];
   motivationText?: string;
+  concluded?: boolean;
+  xpEarned?: number;
 }
 
 export function hydrateExame(rawExame: unknown): ExameDeConsciencia {
@@ -22,11 +24,19 @@ export function hydrateExame(rawExame: unknown): ExameDeConsciencia {
         (item): item is string => typeof item === "string",
       )
     : [];
+  const concluded =
+    typeof stored.concluded === "boolean" ? stored.concluded : false;
+  const xpEarned =
+    typeof stored.xpEarned === "number" && Number.isFinite(stored.xpEarned)
+      ? Math.max(0, stored.xpEarned)
+      : 0;
 
   return new ExameDeConsciencia(
     parsedDate,
     historicsId,
     typeof stored.motivationText === "string" ? stored.motivationText : "",
     typeof stored.id === "string" ? stored.id : undefined,
+    concluded,
+    xpEarned,
   );
 }

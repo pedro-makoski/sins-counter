@@ -71,7 +71,7 @@ export function parseSaveObjectJson(rawContent: string): ParseSaveObjectResult {
     data: {
       sins: record.sins.map(hydrateSin),
       examesDeConsciencia: record.examesDeConsciencia.map(hydrateExame),
-      me: new Me(record.me.sinsIdFixed, record.me.nome),
+      me: new Me(record.me.nome, record.me.xp ?? 0),
     },
   };
 }

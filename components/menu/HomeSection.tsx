@@ -1,6 +1,10 @@
+import { useMemo } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, BookOpenCheck, Flame } from "lucide-react";
+import { HardSinsStreakChartCard } from "@/components/home/HardSinsStreakChartCard";
+import { PlayerProgressCard } from "@/components/rewards/PlayerProgressCard";
+import { WeeklyRewardsCard } from "@/components/rewards/WeeklyRewardsCard";
 import {
   Card,
   CardContent,
@@ -10,6 +14,8 @@ import {
 } from "@/components/ui/card";
 import { useAppSelector } from "@/lib/store/useAppSelector";
 import { getSavedUserName } from "@/utils/funcs/getSavedUserName";
+import { evaluateRewardsProgress } from "@/utils/funcs/rewards/evaluateRewardsProgress";
+import { buildHardSinsStreakComparison } from "@/utils/funcs/sins/buildHardSinsStreakComparison";
 import {
   MENU_SPRING,
   sectionCardVariants,
@@ -19,6 +25,21 @@ import {
 export function HomeSection() {
   const saveObject = useAppSelector((state) => state.saveObject.saveObject);
   const userName = getSavedUserName(saveObject) ?? "";
+  const sins = saveObject.getSins();
+  const exames = saveObject.getExamesDeConsciencia();
+  const userXp = saveObject.getMe().getXp();
+  const hardSinsComparison = useMemo(
+    () => buildHardSinsStreakComparison(sins),
+    [sins],
+  );
+  const rewardsSummary = useMemo(
+    () => evaluateRewardsProgress(exames, sins),
+    [exames, sins],
+  );
+  const rewardMilestones = useMemo(
+    () => Object.values(rewardsSummary.nextMilestonesBySinId),
+    [rewardsSummary],
+  );
 
   return (
     <motion.section
@@ -40,6 +61,14 @@ export function HomeSection() {
           Escolha uma das opções no menu lateral para iniciar seu exame de
           consciência ou gerenciar seus pecados.
         </p>
+      </motion.div>
+
+      <motion.div variants={sectionCardVariants}>
+        <PlayerProgressCard
+          totalXp={userXp}
+          concludedExamesCount={rewardsSummary.concludedExamesCount}
+          weeklyRewardsCount={rewardsSummary.allRewards.length}
+        />
       </motion.div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -90,8 +119,7 @@ export function HomeSection() {
                 </div>
                 <CardTitle className="text-lg">Pecados</CardTitle>
                 <CardDescription>
-                  Cadastre, pesquise, edite e acompanhe cada pecado
-                  individualmente.
+                  Cadastre e acompanhe cada pecado individualmente.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -104,6 +132,17 @@ export function HomeSection() {
           </Link>
         </motion.div>
       </div>
+
+      <motion.div variants={sectionCardVariants}>
+        <WeeklyRewardsCard
+          rewards={rewardsSummary.allRewards}
+          milestones={rewardMilestones}
+        />
+      </motion.div>
+
+      <motion.div variants={sectionCardVariants}>
+        <HardSinsStreakChartCard items={hardSinsComparison} />
+      </motion.div>
     </motion.section>
   );
 }

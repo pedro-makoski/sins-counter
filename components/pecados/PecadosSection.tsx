@@ -9,6 +9,7 @@ import {
 import { setData } from "@/lib/store/saveObjectSlice";
 import { useAppDispatch } from "@/lib/store/useAppDispatch";
 import { useAppSelector } from "@/lib/store/useAppSelector";
+import { syncSaveObjectRewards } from "@/utils/funcs/rewards/syncSaveObjectRewards";
 import {
   filterSins,
   type SinDifficultyFilter,
@@ -66,6 +67,7 @@ export function PecadosSection() {
             return item;
           });
           actual.setSins(updatedSins);
+          syncSaveObjectRewards(actual);
         }),
       );
       return;
@@ -75,6 +77,7 @@ export function PecadosSection() {
     dispatch(
       setData((actual) => {
         actual.setSins([newSin, ...actual.getSins()]);
+        syncSaveObjectRewards(actual);
       }),
     );
   }
@@ -87,12 +90,7 @@ export function PecadosSection() {
           .getSins()
           .filter((item) => item.getId() !== targetId);
         actual.setSins(remainingSins);
-
-        const me = actual.getMe();
-        const remainingFixedIds = me
-          .getSinsIdFixed()
-          .filter((fixedId) => fixedId !== targetId);
-        me.setSinsIdFixed(remainingFixedIds);
+        syncSaveObjectRewards(actual);
       }),
     );
   }

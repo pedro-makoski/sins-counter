@@ -8,6 +8,8 @@ export class ExameDeConsciencia {
     private historicsId: string[],
     private motivationText = "",
     id?: string,
+    private concluded = false,
+    private xpEarned = 0,
   ) {
     this.id = id ?? randomString();
   }
@@ -38,5 +40,21 @@ export class ExameDeConsciencia {
 
   setMotivationText(motivationText: string): void {
     this.motivationText = motivationText;
+  }
+
+  getConcluded(): boolean {
+    return this.concluded;
+  }
+
+  setConcluded(concluded: boolean): void {
+    this.concluded = concluded;
+  }
+
+  getXpEarned(): number {
+    return this.xpEarned;
+  }
+
+  setXpEarned(xpEarned: number): void {
+    this.xpEarned = xpEarned;
   }
 }

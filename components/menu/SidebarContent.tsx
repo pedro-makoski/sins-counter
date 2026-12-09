@@ -1,12 +1,14 @@
 import { motion } from "motion/react";
 import { Pencil, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SidebarXpBadge } from "@/components/rewards/SidebarXpBadge";
 import { MENU_ITEMS, type MenuSectionId } from "./menuItems";
 import { MENU_SPRING } from "./menuMotion";
 import { SidebarNavItem } from "./SidebarNavItem";
 
 interface SidebarContentProps {
   userName: string;
+  userXp: number;
   activeSection: MenuSectionId;
   layoutScope: string;
   onEditName: () => void;
@@ -16,6 +18,7 @@ interface SidebarContentProps {
 
 export function SidebarContent({
   userName,
+  userXp,
   activeSection,
   layoutScope,
   onEditName,
@@ -51,6 +54,10 @@ export function SidebarContent({
             <X className="size-5" />
           </Button>
         ) : null}
+      </div>
+
+      <div className="border-b border-sidebar-border px-3 py-3">
+        <SidebarXpBadge totalXp={userXp} />
       </div>
 
       <nav
