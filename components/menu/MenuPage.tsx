@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/router";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useAppSelector } from "@/lib/store/useAppSelector";
 import { getSavedUserName } from "@/utils/funcs/getSavedUserName";
 import type { MenuItem } from "./menuItems";
-import { pageShellVariants } from "./menuMotion";
+import { MENU_EASE, pageShellVariants } from "./menuMotion";
 import { MobileSidebarDrawer } from "./MobileSidebarDrawer";
 import { MobileTopBar } from "./MobileTopBar";
 import { SidebarContent } from "./SidebarContent";
@@ -77,17 +77,14 @@ export function MenuPage({ activeItem, pageKey, children }: MenuPageProps) {
         />
 
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-8 sm:py-10">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={pageKey}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.16 }}
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
+          <motion.div
+            key={pageKey}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: MENU_EASE }}
+          >
+            {children}
+          </motion.div>
         </main>
       </div>
     </motion.div>

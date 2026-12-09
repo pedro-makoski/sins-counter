@@ -19,6 +19,12 @@ const geistMono = Geist_Mono({
 export default function App({ Component, pageProps }: AppProps) {
   return (
     <Provider store={store}>
+      <style jsx global>{`
+        :root {
+          --font-sans: ${geistSans.style.fontFamily};
+          --font-geist-mono: ${geistMono.style.fontFamily};
+        }
+      `}</style>
       <MotionConfig reducedMotion="user">
         <div
           className={`${geistSans.variable} ${geistMono.variable} font-sans`}

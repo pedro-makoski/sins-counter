@@ -19,8 +19,10 @@ export function AppShell({ children }: AppShellProps) {
   }, [dispatch]);
 
   if (activeMenuItem) {
+    const cleanPath = router.asPath.split("?")[0];
+
     return (
-      <MenuPage activeItem={activeMenuItem} pageKey={router.pathname}>
+      <MenuPage activeItem={activeMenuItem} pageKey={cleanPath}>
         {children}
       </MenuPage>
     );

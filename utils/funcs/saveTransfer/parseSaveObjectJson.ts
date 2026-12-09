@@ -1,3 +1,4 @@
+import { hydrateSin } from "@/utils/funcs/sins/hydrateSin";
 import { Me } from "@/utils/objects/Me";
 import type { Data } from "@/utils/objects/SaveObject";
 import { hasExactKeys } from "./hasExactKeys";
@@ -67,7 +68,7 @@ export function parseSaveObjectJson(rawContent: string): ParseSaveObjectResult {
   return {
     ok: true,
     data: {
-      sins: record.sins,
+      sins: record.sins.map(hydrateSin),
       examesDeConsciencia: record.examesDeConsciencia,
       me: new Me(record.me.sinsIdFixed, record.me.nome),
     },

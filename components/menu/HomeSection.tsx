@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowRight, BarChart3, BookOpenCheck } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Flame } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -38,7 +38,7 @@ export function HomeSection() {
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
           Escolha uma das opções no menu lateral para iniciar seu exame de
-          consciência ou acompanhar suas estatísticas.
+          consciência ou gerenciar seus pecados.
         </p>
       </motion.div>
 
@@ -80,24 +80,23 @@ export function HomeSection() {
           transition={MENU_SPRING}
         >
           <Link
-            href="/estatisticas"
+            href="/pecados"
             className="group block w-full cursor-pointer rounded-2xl text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Card className="h-full border-border/70 bg-card/90 transition-colors group-hover:border-primary/40">
               <CardHeader>
                 <div className="mb-2 flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <BarChart3 className="size-5" />
+                  <Flame className="size-5" />
                 </div>
-                <CardTitle className="text-lg">
-                  Estatísticas dos pecados
-                </CardTitle>
+                <CardTitle className="text-lg">Pecados</CardTitle>
                 <CardDescription>
-                  Acompanhe padrões, frequência e evolução ao longo do tempo.
+                  Cadastre, pesquise, edite e acompanhe cada pecado
+                  individualmente.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-                  <span>Visualizar</span>
+                  <span>Gerenciar</span>
                   <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </span>
               </CardContent>

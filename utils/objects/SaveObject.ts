@@ -1,3 +1,4 @@
+import { hydrateSin } from "../funcs/sins/hydrateSin";
 import { ExameDeConsciencia } from "./ExameDeConsciencia";
 import { Me } from "./Me";
 import { Sin } from "./Sin";
@@ -54,7 +55,7 @@ export class SaveObject {
     if (rawData) {
       const parsed: StoredData = JSON.parse(rawData);
       this.data = {
-        sins: parsed.sins ?? [],
+        sins: Array.isArray(parsed.sins) ? parsed.sins.map(hydrateSin) : [],
         examesDeConsciencia: parsed.examesDeConsciencia ?? [],
         me: new Me(
           parsed.me?.sinsIdFixed ?? [],

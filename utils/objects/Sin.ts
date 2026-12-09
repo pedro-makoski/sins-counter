@@ -1,6 +1,5 @@
 import { randomString } from "../funcs/randomString";
 import { Hisotric } from "./Historic";
-import { SaveObject } from "./SaveObject";
 
 export class Sin {
   id: string;
@@ -10,8 +9,9 @@ export class Sin {
     private isHardToResolve: boolean,
     private othersSins: Sin[],
     private historic: Hisotric[],
+    id?: string,
   ) {
-    this.id = randomString();
+    this.id = id ?? randomString();
   }
 
   getId(): string {

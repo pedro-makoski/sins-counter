@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
-import { ArrowLeftRight, BarChart3, BookOpenCheck, Home } from "lucide-react";
+import { ArrowLeftRight, BookOpenCheck, Flame, Home } from "lucide-react";
 
-export type MenuSectionId = "home" | "exame" | "estatisticas" | "export-import";
+export type MenuSectionId = "home" | "exame" | "pecados" | "export-import";
 
 export interface MenuItem {
   id: MenuSectionId;
@@ -28,11 +28,12 @@ export const MENU_ITEMS: readonly MenuItem[] = [
     icon: BookOpenCheck,
   },
   {
-    id: "estatisticas",
-    href: "/estatisticas",
-    label: "Estatísticas dos pecados",
-    description: "Acompanhe padrões, frequência e evolução ao longo do tempo.",
-    icon: BarChart3,
+    id: "pecados",
+    href: "/pecados",
+    label: "Pecados",
+    description:
+      "Cadastre, pesquise, edite e acompanhe cada pecado individualmente.",
+    icon: Flame,
   },
   {
     id: "export-import",
@@ -48,5 +49,7 @@ export function findMenuItemById(sectionId: MenuSectionId): MenuItem {
 }
 
 export function findMenuItemByHref(pathname: string): MenuItem | undefined {
-  return MENU_ITEMS.find((item) => item.href === pathname);
+  return MENU_ITEMS.find(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+  );
 }

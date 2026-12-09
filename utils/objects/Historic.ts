@@ -9,8 +9,9 @@ export class Hisotric {
     private exameDeConscienciaId: string,
     private sin: Sin[],
     private quantTimes: number,
+    id?: string,
   ) {
-    this.id = randomString();
+    this.id = id ?? randomString();
   }
 
   getId(): string {
