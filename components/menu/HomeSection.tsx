@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, BarChart3, BookOpenCheck } from "lucide-react";
 import {
@@ -7,19 +8,18 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { MenuSectionId } from "./menuItems";
+import { useAppSelector } from "@/lib/store/useAppSelector";
+import { getSavedUserName } from "@/utils/funcs/getSavedUserName";
 import {
   MENU_SPRING,
   sectionCardVariants,
   sectionContentVariants,
 } from "./menuMotion";
 
-interface HomeSectionProps {
-  userName: string;
-  onNavigate: (sectionId: MenuSectionId) => void;
-}
+export function HomeSection() {
+  const saveObject = useAppSelector((state) => state.saveObject.saveObject);
+  const userName = getSavedUserName(saveObject) ?? "";
 
-export function HomeSection({ userName, onNavigate }: HomeSectionProps) {
   return (
     <motion.section
       key="section-home"
@@ -49,10 +49,9 @@ export function HomeSection({ userName, onNavigate }: HomeSectionProps) {
           whileTap={{ scale: 0.99 }}
           transition={MENU_SPRING}
         >
-          <button
-            type="button"
-            onClick={() => onNavigate("exame")}
-            className="group w-full cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
+          <Link
+            href="/exame"
+            className="group block w-full cursor-pointer rounded-2xl text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Card className="h-full border-border/70 bg-card/90 transition-colors group-hover:border-primary/40">
               <CardHeader>
@@ -71,7 +70,7 @@ export function HomeSection({ userName, onNavigate }: HomeSectionProps) {
                 </span>
               </CardContent>
             </Card>
-          </button>
+          </Link>
         </motion.div>
 
         <motion.div
@@ -80,10 +79,9 @@ export function HomeSection({ userName, onNavigate }: HomeSectionProps) {
           whileTap={{ scale: 0.99 }}
           transition={MENU_SPRING}
         >
-          <button
-            type="button"
-            onClick={() => onNavigate("estatisticas")}
-            className="group w-full cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
+          <Link
+            href="/estatisticas"
+            className="group block w-full cursor-pointer rounded-2xl text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Card className="h-full border-border/70 bg-card/90 transition-colors group-hover:border-primary/40">
               <CardHeader>
@@ -104,7 +102,7 @@ export function HomeSection({ userName, onNavigate }: HomeSectionProps) {
                 </span>
               </CardContent>
             </Card>
-          </button>
+          </Link>
         </motion.div>
       </div>
     </motion.section>

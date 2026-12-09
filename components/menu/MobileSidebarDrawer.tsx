@@ -7,7 +7,6 @@ interface MobileSidebarDrawerProps {
   isOpen: boolean;
   userName: string;
   activeSection: MenuSectionId;
-  onSelectSection: (sectionId: MenuSectionId) => void;
   onEditName: () => void;
   onClose: () => void;
 }
@@ -16,7 +15,6 @@ export function MobileSidebarDrawer({
   isOpen,
   userName,
   activeSection,
-  onSelectSection,
   onEditName,
   onClose,
 }: MobileSidebarDrawerProps) {
@@ -49,8 +47,8 @@ export function MobileSidebarDrawer({
               userName={userName}
               activeSection={activeSection}
               layoutScope="mobile"
-              onSelectSection={onSelectSection}
               onEditName={onEditName}
+              onNavigate={onClose}
               onCloseMobile={onClose}
             />
           </motion.aside>

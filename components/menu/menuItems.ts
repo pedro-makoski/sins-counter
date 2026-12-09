@@ -5,6 +5,7 @@ export type MenuSectionId = "home" | "exame" | "estatisticas";
 
 export interface MenuItem {
   id: MenuSectionId;
+  href: string;
   label: string;
   description: string;
   icon: LucideIcon;
@@ -13,12 +14,14 @@ export interface MenuItem {
 export const MENU_ITEMS: readonly MenuItem[] = [
   {
     id: "home",
+    href: "/home",
     label: "Home",
     description: "Visão geral e acesso rápido às suas práticas diárias.",
     icon: Home,
   },
   {
     id: "exame",
+    href: "/exame",
     label: "Exame de Consciências",
     description:
       "Reflita sobre suas ações e registre seu exame de consciência.",
@@ -26,6 +29,7 @@ export const MENU_ITEMS: readonly MenuItem[] = [
   },
   {
     id: "estatisticas",
+    href: "/estatisticas",
     label: "Estatísticas dos pecados",
     description: "Acompanhe padrões, frequência e evolução ao longo do tempo.",
     icon: BarChart3,
@@ -34,4 +38,8 @@ export const MENU_ITEMS: readonly MenuItem[] = [
 
 export function findMenuItemById(sectionId: MenuSectionId): MenuItem {
   return MENU_ITEMS.find((item) => item.id === sectionId) ?? MENU_ITEMS[0];
+}
+
+export function findMenuItemByHref(pathname: string): MenuItem | undefined {
+  return MENU_ITEMS.find((item) => item.href === pathname);
 }

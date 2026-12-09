@@ -19,15 +19,20 @@ interface StoredData {
   me?: StoredMe;
 }
 
-const DEFAULT_USER_NAME = "Usuario Não Identificado";
+export const DEFAULT_USER_NAME = "Usuario Não Identificado";
 
 export class SaveObject {
   private readonly KEY: string = "sins-counter-data";
 
   private data!: Data;
 
-  constructor() {
-    this.load();
+  constructor(shouldLoad = true) {
+    if (shouldLoad) {
+      this.load();
+      return;
+    }
+
+    this.data = this.createDefaultData();
   }
 
   save() {

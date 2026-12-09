@@ -9,8 +9,8 @@ interface SidebarContentProps {
   userName: string;
   activeSection: MenuSectionId;
   layoutScope: string;
-  onSelectSection: (sectionId: MenuSectionId) => void;
   onEditName: () => void;
+  onNavigate?: () => void;
   onCloseMobile?: () => void;
 }
 
@@ -18,8 +18,8 @@ export function SidebarContent({
   userName,
   activeSection,
   layoutScope,
-  onSelectSection,
   onEditName,
+  onNavigate,
   onCloseMobile,
 }: SidebarContentProps) {
   return (
@@ -63,7 +63,7 @@ export function SidebarContent({
             item={item}
             isActive={activeSection === item.id}
             layoutScope={layoutScope}
-            onSelect={() => onSelectSection(item.id)}
+            onNavigate={onNavigate}
           />
         ))}
       </nav>
