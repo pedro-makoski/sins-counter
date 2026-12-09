@@ -1,4 +1,8 @@
 import type { Sin } from "@/utils/objects/Sin";
+import {
+  buildRecentMonthPeriods,
+  type CalendarMonthPeriod,
+} from "./buildRecentMonthPeriods";
 
 export interface MonthlyOccurrencePoint {
   key: string;
@@ -21,6 +25,25 @@ function buildMonthKey(year: number, monthIndex: number): string {
   return `${year}-${String(monthIndex + 1).padStart(2, "0")}`;
 }
 
+function createMonthlyOccurrencePoint(
+  period: CalendarMonthPeriod,
+  shortFormatter: Intl.DateTimeFormat,
+  fullFormatter: Intl.DateTimeFormat,
+): MonthlyOccurrencePoint {
+  const monthDate = new Date(period.year, period.monthIndex, 1);
+  const rawShort = shortFormatter.format(monthDate).replace(".", "");
+  const rawFull = fullFormatter.format(monthDate);
+
+  return {
+    key: buildMonthKey(period.year, period.monthIndex),
+    monthShortLabel: capitalizeWord(rawShort),
+    monthFullLabel: capitalizeWord(rawFull),
+    year: period.year,
+    occurrences: 0,
+    records: 0,
+  };
+}
+
 export function buildMonthlyOccurrences(
   sin: Sin,
   monthsCount = 12,
@@ -32,30 +55,18 @@ export function buildMonthlyOccurrences(
     year: "numeric",
   });
 
+  const periods = buildRecentMonthPeriods(referenceDate, monthsCount);
   const points: MonthlyOccurrencePoint[] = [];
   const pointsByKey = new Map<string, MonthlyOccurrencePoint>();
 
-  for (let offset = monthsCount - 1; offset >= 0; offset -= 1) {
-    const monthDate = new Date(
-      referenceDate.getFullYear(),
-      referenceDate.getMonth() - offset,
-      1,
+  for (const period of periods) {
+    const point = createMonthlyOccurrencePoint(
+      period,
+      shortFormatter,
+      fullFormatter,
     );
-    const key = buildMonthKey(monthDate.getFullYear(), monthDate.getMonth());
-    const rawShort = shortFormatter.format(monthDate).replace(".", "");
-    const rawFull = fullFormatter.format(monthDate);
-
-    const point: MonthlyOccurrencePoint = {
-      key,
-      monthShortLabel: capitalizeWord(rawShort),
-      monthFullLabel: capitalizeWord(rawFull),
-      year: monthDate.getFullYear(),
-      occurrences: 0,
-      records: 0,
-    };
-
     points.push(point);
-    pointsByKey.set(key, point);
+    pointsByKey.set(point.key, point);
   }
 
   for (const entry of sin.getHistoric()) {
