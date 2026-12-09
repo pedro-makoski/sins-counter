@@ -13,4 +13,40 @@ export class Sin {
   ) {
     this.id = randomString();
   }
+
+  getId(): string {
+    return this.id;
+  }
+
+  getName(): string {
+    return this.name;
+  }
+
+  setName(name: string): void {
+    this.name = name;
+  }
+
+  getIsHardToResolve(): boolean {
+    return this.isHardToResolve;
+  }
+
+  setIsHardToResolve(isHardToResolve: boolean): void {
+    this.isHardToResolve = isHardToResolve;
+  }
+
+  getOthersSins(): Sin[] {
+    return this.othersSins;
+  }
+
+  setOthersSins(othersSins: Sin[]): void {
+    this.othersSins = othersSins;
+  }
+
+  getHistoric(): Hisotric[] {
+    return this.historic;
+  }
+
+  setHistoric(historic: Hisotric[]): void {
+    this.historic = historic;
+  }
 }

@@ -12,4 +12,40 @@ export class Hisotric {
   ) {
     this.id = randomString();
   }
+
+  getId(): string {
+    return this.id;
+  }
+
+  getDateTime(): Date {
+    return this.dateTime;
+  }
+
+  setDateTime(dateTime: Date): void {
+    this.dateTime = dateTime;
+  }
+
+  getExameDeConscienciaId(): string {
+    return this.exameDeConscienciaId;
+  }
+
+  setExameDeConscienciaId(exameDeConscienciaId: string): void {
+    this.exameDeConscienciaId = exameDeConscienciaId;
+  }
+
+  getSin(): Sin[] {
+    return this.sin;
+  }
+
+  setSin(sin: Sin[]): void {
+    this.sin = sin;
+  }
+
+  getQuantTimes(): number {
+    return this.quantTimes;
+  }
+
+  setQuantTimes(quantTimes: number): void {
+    this.quantTimes = quantTimes;
+  }
 }

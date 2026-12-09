@@ -10,4 +10,24 @@ export class ExameDeConsciencia {
   ) {
     this.id = randomString();
   }
+
+  getId(): string {
+    return this.id;
+  }
+
+  getDia(): Date {
+    return this.dia;
+  }
+
+  setDia(dia: Date): void {
+    this.dia = dia;
+  }
+
+  getHistoricsId(): string[] {
+    return this.historicsId;
+  }
+
+  setHistoricsId(historicsId: string[]): void {
+    this.historicsId = historicsId;
+  }
 }
