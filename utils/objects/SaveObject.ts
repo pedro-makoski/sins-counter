@@ -8,6 +8,19 @@ export interface Data {
   me: Me;
 }
 
+interface StoredMe {
+  sinsIdFixed?: string[];
+  nome?: string;
+}
+
+interface StoredData {
+  sins?: Sin[];
+  examesDeConsciencia?: ExameDeConsciencia[];
+  me?: StoredMe;
+}
+
+const DEFAULT_USER_NAME = "Usuario Não Identificado";
+
 export class SaveObject {
   private readonly KEY: string = "sins-counter-data";
 
@@ -18,21 +31,42 @@ export class SaveObject {
   }
 
   save() {
+    if (typeof window === "undefined") {
+      return;
+    }
+
     localStorage.setItem(this.KEY, JSON.stringify(this.data));
   }
 
   load() {
-    const data = localStorage.getItem(this.KEY);
-
-    if (data) {
-      this.data = JSON.parse(data);
+    if (typeof window === "undefined") {
+      this.data = this.createDefaultData();
       return;
     }
 
-    this.data = {
+    const rawData = localStorage.getItem(this.KEY);
+
+    if (rawData) {
+      const parsed: StoredData = JSON.parse(rawData);
+      this.data = {
+        sins: parsed.sins ?? [],
+        examesDeConsciencia: parsed.examesDeConsciencia ?? [],
+        me: new Me(
+          parsed.me?.sinsIdFixed ?? [],
+          parsed.me?.nome ?? DEFAULT_USER_NAME,
+        ),
+      };
+      return;
+    }
+
+    this.data = this.createDefaultData();
+  }
+
+  private createDefaultData(): Data {
+    return {
       sins: [],
       examesDeConsciencia: [],
-      me: new Me([], "Usuario Não Identificado"),
+      me: new Me([], DEFAULT_USER_NAME),
     };
   }
 
