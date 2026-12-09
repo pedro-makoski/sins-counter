@@ -1,5 +1,4 @@
 import { randomString } from "../funcs/randomString";
-import { Sin } from "./Sin";
 
 export class ExameDeConsciencia {
   id: string;
@@ -7,8 +6,10 @@ export class ExameDeConsciencia {
   constructor(
     private dia: Date,
     private historicsId: string[],
+    private motivationText = "",
+    id?: string,
   ) {
-    this.id = randomString();
+    this.id = id ?? randomString();
   }
 
   getId(): string {
@@ -29,5 +30,13 @@ export class ExameDeConsciencia {
 
   setHistoricsId(historicsId: string[]): void {
     this.historicsId = historicsId;
+  }
+
+  getMotivationText(): string {
+    return this.motivationText;
+  }
+
+  setMotivationText(motivationText: string): void {
+    this.motivationText = motivationText;
   }
 }

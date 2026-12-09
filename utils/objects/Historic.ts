@@ -9,6 +9,7 @@ export class Hisotric {
     private exameDeConscienciaId: string,
     private sin: Sin[],
     private quantTimes: number,
+    private description: string,
     id?: string,
   ) {
     this.id = id ?? randomString();
@@ -48,5 +49,13 @@ export class Hisotric {
 
   setQuantTimes(quantTimes: number): void {
     this.quantTimes = quantTimes;
+  }
+
+  getDescription(): string {
+    return this.description;
+  }
+
+  setDescription(value: string) {
+    this.description = value;
   }
 }

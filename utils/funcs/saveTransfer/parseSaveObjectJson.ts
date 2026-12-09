@@ -1,3 +1,4 @@
+import { hydrateExame } from "@/utils/funcs/exames/hydrateExame";
 import { hydrateSin } from "@/utils/funcs/sins/hydrateSin";
 import { Me } from "@/utils/objects/Me";
 import type { Data } from "@/utils/objects/SaveObject";
@@ -69,7 +70,7 @@ export function parseSaveObjectJson(rawContent: string): ParseSaveObjectResult {
     ok: true,
     data: {
       sins: record.sins.map(hydrateSin),
-      examesDeConsciencia: record.examesDeConsciencia,
+      examesDeConsciencia: record.examesDeConsciencia.map(hydrateExame),
       me: new Me(record.me.sinsIdFixed, record.me.nome),
     },
   };

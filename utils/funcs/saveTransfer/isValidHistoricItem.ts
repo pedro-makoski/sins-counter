@@ -2,12 +2,21 @@ import type { Hisotric } from "@/utils/objects/Historic";
 import { hasExactKeys } from "./hasExactKeys";
 import { isValidDateValue } from "./isValidDateValue";
 
+const LEGACY_HISTORIC_KEYS = [
+  "id",
+  "dateTime",
+  "exameDeConscienciaId",
+  "sin",
+  "quantTimes",
+] as const;
+
 const HISTORIC_KEYS = [
   "id",
   "dateTime",
   "exameDeConscienciaId",
   "sin",
   "quantTimes",
+  "description",
 ] as const;
 
 export function isValidHistoricItem(
@@ -19,8 +28,14 @@ export function isValidHistoricItem(
   }
 
   const record = value as Record<string, unknown>;
+  const hasCurrentShape = hasExactKeys(record, HISTORIC_KEYS);
+  const hasLegacyShape = hasExactKeys(record, LEGACY_HISTORIC_KEYS);
 
-  if (!hasExactKeys(record, HISTORIC_KEYS)) {
+  if (!hasCurrentShape && !hasLegacyShape) {
+    return false;
+  }
+
+  if (hasCurrentShape && typeof record.description !== "string") {
     return false;
   }
 

@@ -3,7 +3,8 @@ import { hasExactKeys } from "./hasExactKeys";
 import { isStringArray } from "./isStringArray";
 import { isValidDateValue } from "./isValidDateValue";
 
-const EXAME_KEYS = ["id", "dia", "historicsId"] as const;
+const LEGACY_EXAME_KEYS = ["id", "dia", "historicsId"] as const;
+const EXAME_KEYS = ["id", "dia", "historicsId", "motivationText"] as const;
 
 export function isValidExameItem(value: unknown): value is ExameDeConsciencia {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -11,8 +12,14 @@ export function isValidExameItem(value: unknown): value is ExameDeConsciencia {
   }
 
   const record = value as Record<string, unknown>;
+  const hasCurrentShape = hasExactKeys(record, EXAME_KEYS);
+  const hasLegacyShape = hasExactKeys(record, LEGACY_EXAME_KEYS);
 
-  if (!hasExactKeys(record, EXAME_KEYS)) {
+  if (!hasCurrentShape && !hasLegacyShape) {
+    return false;
+  }
+
+  if (hasCurrentShape && typeof record.motivationText !== "string") {
     return false;
   }
 

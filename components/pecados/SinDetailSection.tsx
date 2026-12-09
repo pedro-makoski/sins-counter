@@ -8,7 +8,6 @@ import {
   CalendarClock,
   Flame,
   History,
-  Link2,
   Pencil,
   Trash2,
 } from "lucide-react";
@@ -302,16 +301,25 @@ export function SinDetailSection({ sinId }: SinDetailSectionProps) {
                     timeStyle: "short",
                   }).format(entry.getDateTime());
 
+                  const description = entry.getDescription().trim();
+
                   return (
                     <div
                       key={entry.getId()}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/20 px-4 py-3 text-sm"
+                      className="flex flex-col gap-2 rounded-xl border border-border/70 bg-muted/20 px-4 py-3 text-sm"
                     >
-                      <span className="text-foreground">{formattedDate}</span>
-                      <Badge variant="secondary">
-                        {entry.getQuantTimes()}{" "}
-                        {entry.getQuantTimes() === 1 ? "vez" : "vezes"}
-                      </Badge>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-foreground">{formattedDate}</span>
+                        <Badge variant="secondary">
+                          {entry.getQuantTimes()}{" "}
+                          {entry.getQuantTimes() === 1 ? "vez" : "vezes"}
+                        </Badge>
+                      </div>
+                      {description ? (
+                        <p className="text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
+                          {description}
+                        </p>
+                      ) : null}
                     </div>
                   );
                 })}

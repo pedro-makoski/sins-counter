@@ -7,6 +7,7 @@ export interface StoredHistoricShape {
   exameDeConscienciaId?: string;
   sin?: unknown[];
   quantTimes?: number;
+  description?: string;
 }
 
 export function hydrateHistoric(
@@ -33,6 +34,7 @@ export function hydrateHistoric(
       : "",
     nestedSins,
     typeof stored.quantTimes === "number" ? stored.quantTimes : 0,
+    typeof stored.description === "string" ? stored.description : "",
     typeof stored.id === "string" ? stored.id : undefined,
   );
 }
