@@ -5,6 +5,7 @@ import { setData } from "@/lib/store/saveObjectSlice";
 import { useAppDispatch } from "@/lib/store/useAppDispatch";
 import { useAppSelector } from "@/lib/store/useAppSelector";
 import { getSavedUserName } from "@/utils/funcs/getSavedUserName";
+import type { Data } from "@/utils/objects/SaveObject";
 import { WelcomeBackground } from "./WelcomeBackground";
 import { WelcomeForm } from "./WelcomeForm";
 
@@ -36,6 +37,16 @@ export function WelcomeScreen() {
     void router.push("/home");
   }
 
+  function handleImportData(importedData: Data) {
+    dispatch(
+      setData((actual) => {
+        actual.setData(importedData);
+      }),
+    );
+
+    void router.push("/home");
+  }
+
   if (!loaded || !router.isReady || shouldRedirectToHome) {
     return <div className="min-h-screen w-full bg-background" />;
   }
@@ -56,6 +67,7 @@ export function WelcomeScreen() {
           key={savedName ?? "new-user"}
           initialName={savedName ?? ""}
           onComplete={handleComplete}
+          onImportData={handleImportData}
         />
       </main>
     </motion.div>

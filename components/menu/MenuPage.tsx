@@ -51,9 +51,9 @@ export function MenuPage({ activeItem, pageKey, children }: MenuPageProps) {
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="flex min-h-screen w-full overflow-x-hidden bg-background"
+      className="flex min-h-screen w-full overflow-x-clip bg-background"
     >
-      <aside className="hidden md:sticky md:top-0 md:block md:h-screen md:w-72 md:shrink-0 md:border-r md:border-sidebar-border">
+      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:block md:w-72 md:border-r md:border-sidebar-border">
         <SidebarContent
           userName={userName}
           activeSection={activeItem.id}
@@ -70,7 +70,7 @@ export function MenuPage({ activeItem, pageKey, children }: MenuPageProps) {
         onClose={handleCloseMobileMenu}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col md:pl-72">
         <MobileTopBar
           sectionTitle={activeItem.label}
           onOpenMenu={handleOpenMobileMenu}

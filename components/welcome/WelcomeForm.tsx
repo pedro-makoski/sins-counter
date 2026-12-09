@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { Data } from "@/utils/objects/SaveObject";
+import { WelcomeImportAction } from "./WelcomeImportAction";
 import {
   cardVariants,
   errorVariants,
@@ -21,11 +23,16 @@ import {
 interface WelcomeFormProps {
   initialName: string;
   onComplete: (name: string) => void;
+  onImportData: (data: Data) => void;
 }
 
 const INPUT_ID = "welcome-user-name";
 
-export function WelcomeForm({ initialName, onComplete }: WelcomeFormProps) {
+export function WelcomeForm({
+  initialName,
+  onComplete,
+  onImportData,
+}: WelcomeFormProps) {
   const [name, setName] = useState(initialName);
   const [error, setError] = useState("");
   const [shakeKey, setShakeKey] = useState(0);
@@ -143,6 +150,8 @@ export function WelcomeForm({ initialName, onComplete }: WelcomeFormProps) {
               </motion.div>
             </motion.div>
           </form>
+
+          <WelcomeImportAction onImport={onImportData} />
         </CardContent>
       </Card>
     </motion.div>

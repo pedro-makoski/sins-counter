@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
-import { BarChart3, BookOpenCheck, Home } from "lucide-react";
+import { ArrowLeftRight, BarChart3, BookOpenCheck, Home } from "lucide-react";
 
-export type MenuSectionId = "home" | "exame" | "estatisticas";
+export type MenuSectionId = "home" | "exame" | "estatisticas" | "export-import";
 
 export interface MenuItem {
   id: MenuSectionId;
@@ -33,6 +33,13 @@ export const MENU_ITEMS: readonly MenuItem[] = [
     label: "Estatísticas dos pecados",
     description: "Acompanhe padrões, frequência e evolução ao longo do tempo.",
     icon: BarChart3,
+  },
+  {
+    id: "export-import",
+    href: "/export-import",
+    label: "Export/Import",
+    description: "Importe ou exporte seus dados salvos em formato JSON.",
+    icon: ArrowLeftRight,
   },
 ];
 
