@@ -34,6 +34,8 @@ cd sins-counter
 npm start
 ```
 
+Ou rode a rota no navegador que está disponível na home do repositório.
+
 ## Agradecimentos
 
 Agradeço usuário <a href="https://pixabay.com/pt/users/voicebosch-30143949/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=172193">Otto</a> da <a href="https://pixabay.com/sound-effects//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=172193">Pixabay</a>, que disponibilizou um som que servirá como base para uma página do sistema.
