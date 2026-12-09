@@ -1,40 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# Sins Counter
 
-## Getting Started
+Olá, meu amigo católico. Espero que você esteja muito bem!!!
 
-First, run the development server:
+Bem, eu Pedro Makoski, tenho um problema muito sério que imagino que muitos tenham: "Esquematizar a preparação para a confissão", para quem não sabe é altamente recomendável ter três coisas para um pecado no momento da confissão:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Arrependimento**: isto é, vontade de não cometer mais esse pecado.
+- **O pecado em si**: sem muita firula e sem desculpas, apenas o pecado
+- **Quantas vezes cometeu ele**: esse é o mais díficil. Pois controlar algo em uma quantidade absurda de tempo é muito complexo.
+
+Por isso surge esse sistema, que apelidei _horrivelmente_ de Sins Counter, "Contador de pecados" em inglês. Que tem como objetivo ajudar você a fazer os seus exames de consciência e de quebra receber uma pontuação em XP e prêmios pelas vezes que você venceu seu pecado.
+
+## Como foi criado
+
+O sistema foi criado usando o sistema de inteligência artificial Antigravity do Google, por questões de facilidade e velocidade. O sistema em si usa a linguagem _Typescript_ com o framework _Next.js_. Para salvar os dados, foi usado o _localstorage_ do navegador para não precisar deixar as coisas caras com um servidor e banco de dados.
+
+## Como usá-lo
+
+Execute na pasta mais adequada, na primeira vez:
+
+```sh
+mkdir sins-counter
+cd sins-counter
+git clone https://github.com/pedro-makoski/sins-counter.git .
+npm install
+npm run build
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+E depois, nas próximas execute apenas:
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+```sh
+cd sins-counter
+npm start
+```
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+## Agradecimentos
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
-
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+Agradeço usuário <a href="https://pixabay.com/pt/users/voicebosch-30143949/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=172193">Otto</a> da <a href="https://pixabay.com/sound-effects//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=172193">Pixabay</a>, que disponibilizou um som que servirá como base para uma página do sistema.
